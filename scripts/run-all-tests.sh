@@ -13,6 +13,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/docs/test-results"
 mkdir -p "$OUT"
+unset FORCE_COLOR
 export NO_COLOR=1 CI=1
 status=0
 

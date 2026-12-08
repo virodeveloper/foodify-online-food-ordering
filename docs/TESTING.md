@@ -30,8 +30,8 @@ cd Backend  && npm run test:coverage      # HTML report in Backend/coverage/
 cd Frontend && npm test
 cd e2e      && npm test                   # HTML report: npm run report
 
-# system tests against the AWS deployment
-cd e2e && BASE_URL=http://<public-ip> ADMIN_EMAIL=<email> ADMIN_PASSWORD=<password> npm test
+# system tests against the AWS deployment (URL read from the CloudFormation stack)
+./scripts/test-aws.sh
 ```
 
 First-time setup: `npm install` in `Backend`, `Frontend` and `e2e`, then
@@ -118,6 +118,20 @@ codes, so it does not depend on existing data.
 ![System tests](screenshots/tests-5-system-e2e.png)
 
 ![Playwright HTML report](screenshots/tests-playwright-report.png)
+
+### System tests against the AWS deployment
+
+The same Playwright suite runs against the live site with one command, which
+reads the public URL from the CloudFormation stack:
+
+```bash
+./scripts/test-aws.sh
+```
+
+Output of the latest run against http://54.79.73.197/ (saved in
+[`docs/test-results/6-system-e2e-aws.txt`](test-results/6-system-e2e-aws.txt)):
+
+![System tests against AWS](screenshots/tests-6-system-e2e-aws.png)
 
 ### Application screenshots taken during the system test run
 

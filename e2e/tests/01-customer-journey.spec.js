@@ -7,6 +7,7 @@ test.describe("Customer journey", () => {
     await expect(page).toHaveTitle(/Foodify/);
     await expect(page.getByRole("heading", { name: /favourite food/i })).toBeVisible();
     await expect(page.getByRole("button", { name: "Pizza", exact: true })).toBeVisible();
+    await expect(page.getByTestId("food-item").first()).toBeVisible(); // menu has loaded
     expect(await page.getByTestId("food-item").count()).toBeGreaterThanOrEqual(20);
     await snap(page, "01-home");
   });

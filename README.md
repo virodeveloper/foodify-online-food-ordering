@@ -11,8 +11,10 @@ deployed to AWS.
 
 | | |
 | --- | --- |
-| **Live site (AWS)** | _added after deployment_ |
-| **Admin dashboard** | _added after deployment_ |
+| **Live site (AWS)** | http://54.79.73.197/ |
+| **Admin dashboard** | http://54.79.73.197/admin/ |
+| **API health check** | http://54.79.73.197/api/health |
+| **Source code** | https://github.com/virodeveloper/foodify-online-food-ordering |
 | **Original project** | [VishalRMahajan/Nivala-Food-Ordering-Website](https://github.com/VishalRMahajan/Nivala-Food-Ordering-Website) (MIT) |
 
 ![Foodify home page](docs/screenshots/01-home.png)

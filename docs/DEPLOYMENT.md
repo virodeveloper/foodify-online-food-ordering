@@ -4,10 +4,31 @@ Foodify runs as three Docker containers (nginx, the Node.js API and MongoDB)
 described in [`docker-compose.yml`](../docker-compose.yml). The same file is
 used on a laptop and on AWS.
 
+- [Current live deployment](#current-live-deployment)
 - [A. Run it locally with Docker](#a-run-it-locally-with-docker)
 - [B. Deploy to AWS with CloudFormation](#b-deploy-to-aws-with-cloudformation)
 - [C. Update, inspect and remove the AWS deployment](#c-update-inspect-and-remove-the-aws-deployment)
 - [D. Run without Docker (development)](#d-run-without-docker-development)
+
+## Current live deployment
+
+| | |
+| --- | --- |
+| Customer website | http://54.79.73.197/ |
+| Admin dashboard | http://54.79.73.197/admin/ |
+| API health check | http://54.79.73.197/api/health |
+| AWS region | `ap-southeast-2` (Sydney) |
+| CloudFormation stack | `foodify`, created 8 December 2026, `CREATE_COMPLETE` in about 7 minutes |
+| Resources | EC2 `t3.micro` (Amazon Linux 2023), Elastic IP, security group (port 80 only), IAM role + instance profile |
+
+Evidence from the AWS CLI is in
+[`docs/test-results/7-aws-deployment.txt`](test-results/7-aws-deployment.txt):
+
+![AWS deployment evidence](screenshots/tests-7-aws-deployment.png)
+
+The admin login for this deployment is kept in
+`deploy/aws/admin-credentials.local` on the deployer's machine. That file is
+git-ignored and is not part of this repository.
 
 ## A. Run it locally with Docker
 
