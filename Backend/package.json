@@ -1,24 +1,39 @@
 {
-  "name": "backend",
-  "version": "1.0.0",
+  "name": "foodify-backend",
+  "version": "2.0.0",
+  "description": "Foodify - Online Food Ordering System (REST API)",
   "main": "server.js",
   "type": "module",
   "scripts": {
-    "server" : "nodemon server.js"
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed": "node scripts/seed.js",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:coverage": "vitest run --coverage"
   },
-  "author": "Vishal Mahajan",
+  "author": "Vishal Mahajan (original Nivala project), Foodify contributors",
   "license": "MIT",
-  "description": "",
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "bcrypt": "^5.1.1",
-    "body-parser": "^1.20.3",
+    "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.7.1",
-    "multer": "^1.4.5-lts.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^2.1.4",
+    "mongodb-memory-server": "^10.1.2",
     "nodemon": "^3.1.7",
-    "validator": "^13.12.0"
+    "supertest": "^7.0.0",
+    "vitest": "^2.1.4"
   }
 }

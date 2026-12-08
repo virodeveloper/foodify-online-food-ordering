@@ -1,46 +1,43 @@
-import express from "express";
-import cors from "cors";
-import path from "path";
+import { createApp } from "./src/app.js";
+import { connectDB, disconnectDB, isDatabaseConnected } from "./src/config/db.js";
+import { loadConfig } from "./src/config/env.js";
+import { buildContainer } from "./src/container.js";
+import { createMongoRepositories } from "./src/repositories/mongo/index.js";
+import { seedDatabase } from "./src/seed/seeder.js";
 
-import { connectDB } from "./config/db.js";
-import foodRouter from "./routes/foodRoute.js";
-import userRouter from "./routes/userRoute.js";
-import "dotenv/config";
-import cartRouter from "./routes/cartRoute.js";
-import orderRouter from "./routes/orderRoute.js";
-import PromoRouter from "./routes/promoRoute.js";
+/**
+ * Process entry point: load config, connect infrastructure, wire the
+ * application, start listening. Everything testable lives in src/.
+ */
+async function main() {
+  const config = loadConfig();
 
-//app config
-const app = express();
-const port = 4000;
+  await connectDB(config.mongoUri);
+  console.log("Database connected");
 
-//middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(
-  cors({
-    origin: "https://nivala.vishalrmahajan.in",
-    credentials: true,
-  })
-);
+  const container = buildContainer({ config, repositories: createMongoRepositories() });
 
-//DB config
-connectDB();
+  if (config.seedOnStart) {
+    await seedDatabase(container);
+  }
 
-//EndPoints
-app.use("/api/food", foodRouter);
-app.use("/api/auth", userRouter);
-app.use("/api/cart", cartRouter);
-app.use("/api/order", orderRouter);
-app.use("/api/promo", PromoRouter);
-const __dirname = path.resolve();
-app.use("/images", express.static(path.join(__dirname, "uploads")));
+  const app = createApp(container, { isDatabaseReady: isDatabaseConnected });
+  const server = app.listen(config.port, () => {
+    console.log(`Foodify API listening on port ${config.port} (${config.nodeEnv})`);
+  });
 
-app.get("/", (req, res) => {
-  res.status(200).json({ message: "Backend Server is Awake" });
-});
+  const shutdown = (signal) => {
+    console.log(`${signal} received, shutting down`);
+    server.close(async () => {
+      await disconnectDB();
+      process.exit(0);
+    });
+  };
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+}
 
-//listen with callback function
-app.listen(port, () => {
-  console.log(`Server is running on http://localhost:${port}`);
+main().catch((error) => {
+  console.error("Failed to start Foodify API:", error);
+  process.exit(1);
 });
