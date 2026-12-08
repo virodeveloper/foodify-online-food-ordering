@@ -50,7 +50,7 @@
     padding: 10px;
     border-radius: 4px;
     color: white;
-    background-color: #7bae37;
+    background-color: var(--brand);
     margin-top: -10px;
 }
 
@@ -66,7 +66,39 @@
 }
 
 .login-popup p span {
-    color: #7bae37;
+    color: var(--brand);
     font-weight: 500;
     cursor: pointer;
+}
+/* Foodify additions */
+.login-popup{
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+}
+
+.login-popup-container button{
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.login-popup-container button:disabled{
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.login-popup-title .cross{
+    background: transparent;
+    color: black;
+    margin: 0;
+    padding: 4px;
+    display: inline-flex;
+}
+
+.login-popup-inputs input{
+    font-size: 15px;
+}
+
+.login-popup-inputs input:focus{
+    border-color: var(--brand);
 }

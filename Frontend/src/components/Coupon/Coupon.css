@@ -1,42 +1,63 @@
 .Coupon {
     text-align: left;
-    padding: 20px;
+    padding: 40px 0 20px;
 }
 
 .Coupon h2 {
-    margin-bottom: 10px;
-    font-size: 24px;
-    color: #333;
+    margin-bottom: 8px;
+    font-size: max(2vw, 24px);
+    font-weight: 600;
 }
 
 .Coupon-description {
     margin-bottom: 20px;
     font-size: 16px;
-    color: #555;
+    color: var(--muted);
 }
 
 .Coupon-grid {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 20px;
 }
 
-.Coupon-grid img {
-    width: calc(33.33% - 20px);
+.Coupon-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    text-align: left;
+    padding: 22px;
     border-radius: 15px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border: 2px dashed var(--brand);
+    background: var(--brand-soft);
+    cursor: pointer;
+    transition: 0.2s;
 }
 
-@media (max-width: 900px) {
-    .Coupon-grid img {
-        width: calc(50% - 20px);
-    }
+.Coupon-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
-@media (max-width: 600px) {
-    .Coupon-grid img {
-        width: 100%;
-    }
+.Coupon-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--brand-dark);
+}
+
+.Coupon-text {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.Coupon-code {
+    margin-top: 8px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    background: white;
+    border-radius: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--brand);
+    color: var(--ink);
 }

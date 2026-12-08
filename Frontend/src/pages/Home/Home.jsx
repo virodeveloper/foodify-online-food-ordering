@@ -9,29 +9,25 @@ import { useNavigate } from "react-router-dom";
 import { StoreContext } from "../../context/StoreContext";
 
 const Home = () => {
-  const [category, setCategory] = useState("Maharashtra");
+  const [category, setCategory] = useState("All");
   const { getTotalItemsCount } = useContext(StoreContext);
   const navigate = useNavigate();
+  const itemCount = getTotalItemsCount();
+
   return (
     <div>
       <Header />
       <ExploreMenu category={category} setCategory={setCategory} />
       <FoodDisplay category={category} />
-      <Coupon/>
+      <Coupon />
 
-      {getTotalItemsCount() > 0 ? (
+      {itemCount > 0 && (
         <div className="sticky-cart-button">
-          <button
-            onClick={() => navigate("/cart")}
-          >
+          <button onClick={() => navigate("/cart")} aria-label="Go to cart">
             <FaShoppingCart fontSize="1.5em" />
           </button>
-          <div className={getTotalItemsCount() === 0 ? "" : "dot"}>
-            {getTotalItemsCount() === 0 ? "" : getTotalItemsCount()}
-          </div>
+          <div className="dot">{itemCount}</div>
         </div>
-      ) : (
-        <></>
       )}
     </div>
   );

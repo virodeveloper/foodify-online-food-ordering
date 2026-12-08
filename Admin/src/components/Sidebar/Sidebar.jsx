@@ -1,84 +1,64 @@
 import React, { useContext, useState } from "react";
 import "./Sidebar.css";
 import { IoIosAddCircle } from "react-icons/io";
+import { IoFastFood } from "react-icons/io5";
+import { MdDashboard } from "react-icons/md";
 import { FaListAlt, FaShoppingCart, FaRegMoneyBillAlt } from "react-icons/fa";
-import { assets } from "../../assets/assets";
 import { NavLink, useNavigate } from "react-router-dom";
 import { StoreContext } from "../../context/StoreContext";
 
+const LINKS = [
+  { to: "/", label: "Dashboard", Icon: MdDashboard, end: true },
+  { to: "/add", label: "Add Items", Icon: IoIosAddCircle },
+  { to: "/list", label: "List Items", Icon: FaListAlt },
+  { to: "/order", label: "Orders", Icon: FaShoppingCart },
+  { to: "/promo", label: "Promo Codes", Icon: FaRegMoneyBillAlt },
+];
+
+const Logo = ({ className }) => (
+  <span className={`admin-brand ${className}`}>
+    <IoFastFood aria-hidden="true" /> Foodify <small>Admin</small>
+  </span>
+);
+
 const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { isAuthenticated, setToken, setIsAuthenticated } = useContext(StoreContext);
+  const { logout } = useContext(StoreContext);
   const navigate = useNavigate();
 
-  const toggleSidebar = () => {
-    setIsOpen(!isOpen);
-  };
-
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    setToken("");
-    setIsAuthenticated(false);
+    logout();
     navigate("/login");
   };
+
+  const links = (className) =>
+    LINKS.map(({ to, label, Icon, end }) => (
+      <NavLink to={to} end={end} className={className} key={to} onClick={() => setIsOpen(false)}>
+        <Icon className="icon" />
+        <p>{label}</p>
+      </NavLink>
+    ));
 
   return (
     <>
       <div className="sidebar">
-        <img src={assets.whitelogo} alt="" className="logo" />
-        <div className="sidebar-options">
-          <NavLink to="/add" className="sidebar-option">
-            <IoIosAddCircle className="icon" />
-            <p>Add Items</p>
-          </NavLink>
-          <NavLink to="/list" className="sidebar-option">
-            <FaListAlt className="icon" />
-            <p>List Items</p>
-          </NavLink>
-          <NavLink to="/order" className="sidebar-option">
-            <FaShoppingCart className="icon" />
-            <p>Display Orders</p>
-          </NavLink>
-          <NavLink to="/promo" className="sidebar-option">
-            <FaRegMoneyBillAlt className="icon" />
-            <p>Promo Code</p>
-          </NavLink>
-        </div>
-        {isAuthenticated && (
-          <button className="logout-button" onClick={handleLogout}>
-            Logout
-          </button>
-        )}
+        <Logo className="logo" />
+        <div className="sidebar-options">{links("sidebar-option")}</div>
+        <button className="logout-button" onClick={handleLogout}>
+          Logout
+        </button>
       </div>
       <div className="navbar">
-        <img src={assets.whitelogo} alt="" className="navbar-logo" />
-        <button className="toggle-button" onClick={toggleSidebar}>
+        <Logo className="navbar-logo" />
+        <button className="toggle-button" aria-label="Menu" onClick={() => setIsOpen(!isOpen)}>
           ☰
         </button>
         <div className={`navbar-options ${isOpen ? "show" : ""}`}>
-          <NavLink to="/add" className="navbar-option">
-            <IoIosAddCircle className="icon" />
-            <p>Add Items</p>
-          </NavLink>
-          <NavLink to="/list" className="navbar-option">
-            <FaListAlt className="icon" />
-            <p>List Items</p>
-          </NavLink>
-          <NavLink to="/order" className="navbar-option">
-            <FaShoppingCart className="icon" />
-            <p>Display Orders</p>
-          </NavLink>
-          <NavLink to="/promo" className="navbar-option">
-            <FaRegMoneyBillAlt className="icon" />
-            <p>Promo Code</p>
-          </NavLink>
-          {isAuthenticated && (
+          {links("navbar-option")}
           <button className="logout-button" onClick={handleLogout}>
             Logout
           </button>
-        )}
         </div>
-       
       </div>
     </>
   );

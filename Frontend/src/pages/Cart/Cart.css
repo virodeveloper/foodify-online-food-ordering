@@ -68,7 +68,7 @@
 .cart-total button {
     border: none;
     color: white;
-    background-color: #7bae37;
+    background-color: var(--brand);
     width: max(15vw, 200px);
     padding: 12px 0px;
     border-radius: 4px;
@@ -115,7 +115,7 @@
 
 .cart-promocode-input button {
     border: none;
-    background-color: #7bae37;
+    background-color: var(--brand);
     color: white;
     padding: 12px 5px;
     border-radius: 4px;
@@ -124,7 +124,7 @@
 }
 
 .cart-promocode-input button:hover {
-    background-color: #6a9b2e;
+    background-color: var(--brand-dark);
 }
 
 @media (max-width: 750px) {
@@ -144,4 +144,76 @@
         gap: 5px;
         margin-right: 8px;
     }
+}
+/* Foodify additions */
+.cart {
+    margin-top: 50px;
+}
+
+.cart-heading {
+    font-size: 30px;
+    font-weight: 600;
+    margin-bottom: 30px;
+}
+
+.cart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    color: var(--muted);
+    padding: 20px 0;
+}
+
+.cart-empty button {
+    border: none;
+    color: white;
+    background-color: var(--brand);
+    padding: 12px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.cart-items-item img.food-image {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.cart-items-item .remove button {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+}
+
+.cart-total button {
+    font-size: 15px;
+}
+
+.cart-minimum {
+    color: #b3261e;
+    font-size: 14px;
+}
+
+.cart-promocode-applied {
+    color: #1b6e2d;
+    font-size: 15px;
+}
+
+.cart-promocode-applied button {
+    background: transparent;
+    border: none;
+    color: var(--brand-dark);
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.cart-promocode-input button:hover,
+.cart-total button:not(:disabled):hover {
+    background-color: var(--brand-dark);
 }

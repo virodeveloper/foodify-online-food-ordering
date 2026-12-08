@@ -1,147 +1,120 @@
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/5835cdbc-29c6-41ae-9d9a-2d143f20c9c2" alt="Food Ordering Website Logo">
-</p>
+# Foodify — Online Food Ordering System
 
+Foodify is a full-stack food ordering website: customers browse a menu, fill a
+cart, apply promo codes, check out and track their orders; staff manage the
+menu, orders and promotions from an admin dashboard.
 
+It is a university software-architecture project. The starting point was an
+existing open-source project, which was then restructured around a layered
+architecture and the SOLID principles, secured, tested at three levels and
+deployed to AWS.
 
-https://github.com/user-attachments/assets/b833b686-a4fb-4abb-8b16-9862bce135e4
+| | |
+| --- | --- |
+| **Live site (AWS)** | _added after deployment_ |
+| **Admin dashboard** | _added after deployment_ |
+| **Original project** | [VishalRMahajan/Nivala-Food-Ordering-Website](https://github.com/VishalRMahajan/Nivala-Food-Ordering-Website) (MIT) |
 
+![Foodify home page](docs/screenshots/01-home.png)
 
-# About The Project
+## Features
 
-**Nivala** is a MERN stack food ordering platform that connects customers with the comfort of home-cooked meals. Easily explore a wide selection of homemade food options and get them delivered to your door. **Nivala** emphasizes traditional, authentic meals, offering simplicity and convenience.
+**Customer website** ([`Frontend/`](Frontend))
+- Menu with categories, search, veg / non-veg labels and sold-out items
+- Sign-up and login (JWT); a guest's cart is kept when they sign in
+- Cart saved to the account, promo codes, server-calculated totals
+- Checkout with delivery details, cash on delivery or a simulated online payment
+- Order history with live status
 
-Explore Nivala:
-- [Customer Portal](https://nivala.vishalrmahajan.in/)
-- [Admin Dashboard](https://nivalaadmin.vishalrmahajan.in/)  
-*(Please wait until the backend wakes up, as it is deployed on Render, which automatically sends it to sleep after 15 minutes of inactivity.)*
+**Admin dashboard** ([`Admin/`](Admin), served at `/admin/`)
+- Statistics: orders, revenue, customers, best sellers, last 7 days
+- Add, re-price, mark sold out and remove menu items
+- Order list with a status workflow (Processing → Out for delivery → Delivered / Cancelled)
+- Promo codes: percentage, fixed amount or free delivery, with expiry dates
 
-## Built With
+**REST API** ([`Backend/`](Backend))
+- Node.js + Express + MongoDB, layered architecture with dependency injection
+- Role-based access control, input validation, rate limiting, security headers
 
-<p>
-  <img src="https://skillicons.dev/icons?i=html,css,js,react,nodejs,express,mongodb,vercel," alt="Tech Stack" />
-</p>
+## Documentation
 
-## Getting Started
+| Document | Contents |
+| --- | --- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Architecture style, the six architecture principles applied, diagrams, data model, AWS deployment view, changes from the original |
+| [docs/SOLID.md](docs/SOLID.md) | The five SOLID principles: before, after, files and proving tests |
+| [docs/TESTING.md](docs/TESTING.md) | Unit, integration and system testing: strategy, test cases, results and screenshots |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Running locally, deploying to AWS, operating and removing the deployment |
+| [docs/diagrams](docs/diagrams) | PNG copies of every diagram |
+| [docs/screenshots](docs/screenshots) | Application and test-run screenshots |
 
-Follow these instructions to set up the project locally on your machine.
+## Architecture in one picture
 
-### Prerequisites
+![Layered architecture](docs/diagrams/02-layered-architecture.png)
 
-Make sure you have the following installed on your system:
-- **Node.js** (v14 or later)
-- **npm** or **yarn** (for package management)
+Requests flow routes → middleware → controllers → services. Services depend on
+repository *interfaces*; MongoDB repositories implement them and are plugged in
+by one composition root, [`Backend/src/container.js`](Backend/src/container.js).
+In production nginx serves both React apps and proxies `/api` to the API, so
+the whole system has one public origin.
 
-### Installation
+![AWS deployment](docs/diagrams/06-aws-deployment.png)
 
-1. **Clone the repository**:
+## Quick start
 
-   ```bash
-   git clone https://github.com/VishalRMahajan/Nivala.git
-   cd Nivala
-    ```
-2. **Install dependencies for the frontend, backend, and admin dashboard**:
-   - For Frontend:
-     ```bash
-       cd Frontend
-       npm install
-     ```
-   - For Backend:
-     ```bash
-       cd ../Backend
-       npm install
-     ```
-   - For Admin Dashboard:
-     ```bash
-       cd ../Admin
-       npm install
-     ```
+Requirements: Docker Desktop.
 
-### Running the Application
+```bash
+cp .env.example .env            # put a random value in JWT_SECRET
+docker compose up -d --build
+```
 
-1. **Start the Backend**:
-   ```bash
-   cd Backend
-   npm run server
-   ```
-   This will start the backend server on the specified port (default is `http://localhost:4000`).  
-   You can change the port from [server.js](https://github.com/VishalRMahajan/Nivala/blob/main/Backend/server.js).
+Open http://localhost:8080/ (customer site) and http://localhost:8080/admin/
+(admin dashboard; the login is `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`).
+Demo promo codes: `WELCOME10`, `FLAT200`, `FREEDEL`.
 
-2. **Start the Frontend (Customer Portal)**:
-   ```bash
-   cd Frontend
-   npm run dev
-   ```
-   This will start the customer-facing frontend on `http://localhost:5173`.
+Running without Docker and deploying to AWS are described in
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-3. **Start the Admin Dashboard**:
-   ```bash
-   cd Admin
-   npm run dev
-   ```
-   This will start the admin dashboard on `http://localhost:5174`.
+## Tests
 
-### Environment Variables
+```bash
+./scripts/run-all-tests.sh      # all levels; output saved in docs/test-results/
+```
 
-Each part of the project (Frontend, Backend, Admin) requires its own `.env` file with appropriate environment variables.
+| Level | Tool | Tests |
+| --- | --- | --- |
+| Unit (back end) | Vitest | 86 |
+| Unit (front end) | Vitest + React Testing Library | 11 |
+| Integration (API + MongoDB) | Vitest + Supertest + mongodb-memory-server | 46 |
+| System (browser, whole stack) | Playwright | 16 |
 
-1. **Backend**:  
-   Create a `.env` file in the **Backend** folder with the following variables:
-   ```
-   DB_URI=your_mongo_connection_string
-   JWT_SECRET=your_jwt_secret
-   ```
+Back-end statement coverage: 98.7 %. Details: [docs/TESTING.md](docs/TESTING.md).
 
-2. **Frontend**:  
-   Create a `.env` file in the **Frontend** folder with the following variables:
-   ```
-   VITE_BACKEND_URL=http://localhost:4000 or Your Deployed Backend URL
-   ```
+## Repository layout
 
-3. **Admin Dashboard**:  
-   Create a `.env` file in the **Admin** folder with the following variables:
-   ```
-   VITE_BACKEND_URL=http://localhost:4000 or Your Deployed Backend URL
-   ```
+```
+Backend/     REST API (Express, Mongoose) and its unit + integration tests
+Frontend/    customer website (React + Vite)
+Admin/       admin dashboard (React + Vite)
+e2e/         system tests (Playwright) and report/diagram scripts
+deploy/      nginx image for the web tier, AWS CloudFormation template
+docs/        architecture, SOLID, testing and deployment documents
+scripts/     run-all-tests.sh
+docker-compose.yml
+```
 
-### Explore the App
+## Technology
 
-- **Frontend (Customer Portal)**: Open `http://localhost:5173` to view the customer-facing interface.
-- **Admin Dashboard**: Open `http://localhost:5174` to view the admin interface.
+React 18, Vite, React Router, Axios · Node.js 22, Express 4, Mongoose 8, zod,
+JSON Web Tokens, bcrypt · MongoDB 7 · nginx · Docker Compose · AWS EC2, Elastic
+IP, IAM, Systems Manager, CloudFormation · Vitest, Supertest, Playwright.
 
-## How It Works
+## Credits and licence
 
-1. **Sign Up**: New users can create an account to get started.
-2. **Login**: Existing users can log in to their accounts.
-3. **Add to Cart**: After logging in, users can browse and add food items to their cart.
-4. **Promocode**: Users can enter a promocode in the designated section to receive discounts. There are two types of coupons: percentage and fixed amount.
-5. **Address Form**: Users fill out the address form before placing an order.
-6. **Order Placement**: After reviewing their order, users can click on "Order." Upon successful order placement, they can view their order in the orders section.
+Foodify is based on **Nivala** by Vishal Mahajan, used and modified under the
+MIT licence; the original commit history is preserved in this repository and
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#7-what-changed-from-the-original-project)
+lists what was changed. Food photographs are served from Unsplash. Online
+payment is simulated; no real payment is taken.
 
-### Admin Dashboard Features
-
-- Admins can add or delete food items and promocodes.
-- Admins can set the status of orders.
-
-### Future Updates
-
-- **Profile Page**: Users can manage personal details and view order history.
-- **Saved Addresses**: Allow users to choose previously used addresses for faster checkout.
-- **Real-Time Delivery Tracking**: Users can track their orders in real-time.
-- **Payment Gateway Integration**: Facilitate secure payments upon acquiring an API key.
-- **Search Functionality**: Enable users to find dishes quickly.
-- **User Reviews and Ratings**: Customers can provide feedback on meals.
-- **Admin Analytics Dashboard**: Insights on sales and customer behavior.
-
-## Repository Structure
-
-The project is divided into three main parts:
-
-1. **Frontend**:  
-   The customer-facing food ordering platform is built using **React (Vite)**. This section handles user interactions, displaying food items, and managing the cart and checkout process.
-
-2. **Backend**:  
-   The server-side API, built with **Node.js** and **Express**, handles data processing, database operations, and serves requests from both the frontend and admin dashboard.
-
-3. **Admin Dashboard**:  
-   A dedicated admin interface built using **React (Vite)**, allowing admins to manage food items, orders, and promocodes. It is connected to the backend for data management and order processing.
+Released under the [MIT licence](LICENSE).

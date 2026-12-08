@@ -1,82 +1,85 @@
-import React, { useEffect, useState } from "react";
-import "./Order.css";
-import axios from "axios";
+import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
+import "./Order.css";
+import { orderApi } from "../../api/index.js";
+import { errorMessage } from "../../api/httpClient.js";
+import { NEXT_STATUSES, PAYMENT_LABELS, formatPrice } from "../../constants.js";
 
-const Orders = ({ url }) => {
+const Orders = () => {
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const fetchAllOrders = async () => {
+  const fetchAllOrders = useCallback(async () => {
     try {
-      const response = await axios.get(url + "/api/order/list");
-      if (response.data.success) {
-        setOrders(response.data.data);
-        toast.success("Orders Fetched Successfully");
-      } else {
-        toast.error("Error fetching orders");
-      }
+      setOrders(await orderApi.list());
     } catch (error) {
-      toast.error("Error fetching orders");
-      console.error("Error fetching orders:", error);
+      toast.error(errorMessage(error, "Error fetching orders"));
+    } finally {
+      setLoading(false);
     }
-  };
-
-  const statusHandler = async (event, orderId) => {
-    try {
-      const response = await axios.post(url + "/api/order/status", {
-        orderId,
-        status: event.target.value,
-      });
-      await fetchAllOrders();
-    } catch (error) {
-      toast.error("Error updating status");
-      console.error("Error updating status");
-    }
-  };
+  }, []);
 
   useEffect(() => {
     fetchAllOrders();
-  }, []);
+  }, [fetchAllOrders]);
+
+  const statusHandler = async (event, orderId) => {
+    try {
+      await orderApi.setStatus(orderId, event.target.value);
+      toast.success("Status updated");
+    } catch (error) {
+      toast.error(errorMessage(error, "Error updating status"));
+    }
+    await fetchAllOrders();
+  };
 
   return (
     <div className="order add">
-      <h3>Order Page</h3>
+      <h3>Orders</h3>
       <div className="order-list">
-        {orders.map((order, index) => (
-          <div key={index} className="order-item">
-            <div>
-              <p className="order-item-id">Order ID: {order._id}</p>
-              <p className="order-item-food">
-                {order.items.map((item, index) => {
-                  if (index === order.items.length - 1) {
-                    return item.name + " x " + item.quantity;
-                  } else {
-                    return item.name + " x " + item.quantity + " , ";
-                  }
-                })}
-              </p>
-              <p className="order-item-name">
-                {order.address.firstName + " " + order.address.lastName}
-              </p>
-              <div className="order-item-address">
-                <p>{order.address.address}</p>
-                <p>{order.address.city + ", " + order.address.state}</p>
-                <p>{order.address.pinCode}</p>
+        {loading && <p className="empty-note">Loading orders...</p>}
+        {!loading && orders.length === 0 && <p className="empty-note">No orders yet.</p>}
+        {orders.map((order) => {
+          const nextStatuses = NEXT_STATUSES[order.status] || [];
+          return (
+            <div key={order._id} className="order-item" data-testid="order-row">
+              <div>
+                <p className="order-item-id">{order.orderId}</p>
+                <p className="order-item-food">
+                  {order.items.map((item) => `${item.name} x ${item.quantity}`).join(", ")}
+                </p>
+                <p className="order-item-name">
+                  {order.address.firstName} {order.address.lastName}
+                </p>
+                <div className="order-item-address">
+                  <p>{order.address.address}</p>
+                  <p>{order.address.city}, {order.address.state} {order.address.zipCode}</p>
+                </div>
+                <p className="order-item-phone">{order.address.phoneNumber}</p>
               </div>
-              <p className="order-item-phone">{order.address.phoneNumber}</p>
+              <div>
+                <p>Items: {order.items.reduce((sum, item) => sum + item.quantity, 0)}</p>
+                <p>{new Date(order.date).toLocaleString()}</p>
+              </div>
+              <div>
+                <p><b>{formatPrice(order.amount)}</b></p>
+                <p>{PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod}</p>
+                {order.promoCode && <p>Promo: {order.promoCode}</p>}
+              </div>
+              <select
+                aria-label={`Status of order ${order.orderId}`}
+                onChange={(event) => statusHandler(event, order._id)}
+                value={order.status}
+                disabled={nextStatuses.length === 0}
+              >
+                <option value={order.status}>{order.status}</option>
+                {nextStatuses.map((status) => (
+                  <option value={status} key={status}>{status}</option>
+                ))}
+              </select>
             </div>
-            <p>Items: {order.items.length}</p>
-            <p>₹ {order.amount}</p>
-            <select
-              onChange={(event) => statusHandler(event, order._id)}
-              value={order.status}
-            >
-              <option value="Order Processing">Order Processing</option>
-              <option value="Out for delivery">Out for delivery</option>
-              <option value="Delivered">Delivered</option>
-            </select>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

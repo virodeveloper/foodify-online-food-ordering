@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+e2e
+docs
+Backend/tests

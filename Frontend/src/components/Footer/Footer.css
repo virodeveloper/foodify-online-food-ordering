@@ -55,7 +55,7 @@
 }
 
 .footer-content-right .social svg:hover {
-    color: #7bae37; 
+    color: var(--brand); 
     transform: scale(1.1); 
     transition: transform 0.3s ease, color 0.3s ease; 
 }
@@ -67,7 +67,7 @@
 }
 
 .footer-copyright a{
-    color: #7bae37;
+    color: var(--brand);
     text-decoration: underline;
 }
 
@@ -92,3 +92,49 @@
     }
 }
 
+
+/* Foodify additions */
+.footer{
+    background-color: #20262b;
+}
+
+.footer-content-left{
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 20px;
+}
+
+.footer-about{
+    max-width: 44ch;
+    line-height: 1.5;
+}
+
+.footer-content-left .footer-city{
+    gap: 10px;
+}
+
+.footer-content-left .footer-city h2,
+.footer-content-right h2,
+.footer-content-center h2{
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.footer-content-left .footer-city ul{
+    display: flex;
+    gap: 18px;
+}
+
+.footer-content li a:hover{
+    color: white;
+}
+
+.footer-copyright{
+    text-align: left;
+    font-size: 13px;
+    color: #a9b0b5;
+    border-top: 1px solid #3a4248;
+    padding-top: 20px;
+    width: 100%;
+}

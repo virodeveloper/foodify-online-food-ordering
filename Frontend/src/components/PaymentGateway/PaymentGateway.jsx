@@ -1,53 +1,29 @@
-import React, { useContext } from "react";
+import React from "react";
 import "./PaymentGateway.css";
-import { StoreContext } from "../../context/StoreContext";
-import toast from "react-hot-toast";
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { formatPrice } from "../../utils/cart";
 
-const PaymentGateway = ({ orderData, setshowPaymentGateway }) => {
-  const navigate = useNavigate();
-  const { url, token } = useContext(StoreContext);
-
-  const handlepayment = async (event) => {
-    event.preventDefault(); // Prevent default form submission
-    try {
-      const response = await axios.post(`${url}/api/order/place`, orderData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      console.log(response.data);
-      setshowPaymentGateway(false);
-      navigate("/");
-      toast.success("Order Placed Successfully");
-    } catch (error) {
-      console.error("Error placing order:", error);
-      toast.error("Cannot Place Order at the moment");
-    }
-  };
-
+/**
+ * Demo payment step. No card or bank details are collected: confirming here
+ * tells the API to run its simulated online-payment processor.
+ */
+const PaymentGateway = ({ amount, submitting, onConfirm, onCancel }) => {
   return (
-    <div className="gateway-popup">
-      <form onSubmit={handlepayment} className="gateway-popup-container">
-        <h3>Nivala Payment Gateway</h3>
+    <div className="gateway-popup" role="dialog" aria-modal="true" aria-label="Demo payment">
+      <div className="gateway-popup-container">
+        <h3>Foodify Pay (demo)</h3>
+        <p className="gateway-note">
+          This is a simulated gateway for the project demo. No real payment is taken.
+        </p>
         <div className="gateway-input">
-          <input
-            type="text"
-            placeholder="UPI ID"
-            value="test@bank"
-            disabled
-            required
-          />
-          <input
-            type="text"
-            placeholder="Amount"
-            value={orderData.amount}
-            disabled
-          />
+          <input type="text" aria-label="Amount" value={formatPrice(amount)} disabled />
         </div>
-        <button type="submit">Pay Now</button>
-      </form>
+        <button type="button" onClick={onConfirm} disabled={submitting}>
+          {submitting ? "Processing..." : "Pay Now"}
+        </button>
+        <button type="button" className="gateway-cancel" onClick={onCancel} disabled={submitting}>
+          Cancel
+        </button>
+      </div>
     </div>
   );
 };

@@ -1,69 +1,69 @@
 .header{
-    height: 34vw;
+    min-height: 34vw;
     margin: 30px auto;
-    background: url('/public/header_img.png') no-repeat;
-    background-size: contain;
+    background: linear-gradient(90deg, rgba(120, 38, 6, 0.82) 0%, rgba(120, 38, 6, 0.45) 45%, rgba(0, 0, 0, 0) 75%),
+        url('/header.jpg') center / cover no-repeat;
     position: relative;
     border-radius: 20px;
+    display: flex;
+    align-items: center;
 }
 
 .header-contents{
-    position: absolute;
     display: flex;
     flex-direction: column;
-    align-items: center; /* Center align items horizontally */
+    align-items: flex-start;
     gap: 1.5vw;
-    max-width: 50%;
-    top: 75%; /* Position top at 50% */
-    left: 50%; /* Position left at 50% */
-    transform: translate(-50%, -50%); /* Adjust position to center */
-    animation: fadeIn 5s;
-    
+    max-width: 48%;
+    padding: 4vw;
+    animation: fadeIn 0.5s;
 }
 
 .header-contents h2{
-    font-size: max(4.5vw,22px);
+    font-size: max(3.6vw, 24px);
+    line-height: 1.1;
     color: white;
-    font-weight: 500 ;
+    font-weight: 600;
 }
 
 .header-contents p{
-    font-size: max(1vw);
+    font-size: max(1.15vw, 14px);
     color: white;
     font-weight: 300;
+    line-height: 1.5;
 }
 
-.header-contents button{
-    border: none;
-    color: #747474;
-    font-weight: 500;
-    padding: 1vw 2.3vw;
+.header-button{
+    color: var(--brand-dark);
+    font-weight: 600;
+    padding: max(1vw, 10px) max(2.3vw, 22px);
     background-color: white;
-    font-size: max(1vw,13px);
+    font-size: max(1.1vw, 14px);
     border-radius: 50px;
+    transition: 0.2s;
+}
 
+.header-button:hover{
+    background-color: var(--brand-soft);
 }
 
 @media (max-width: 1050px) {
-   
     .header-contents{
-        max-width: 45%;
+        max-width: 60%;
     }
 }
 
 @media (max-width: 750px) {
+    .header{
+        min-height: 52vw;
+    }
 
- 
     .header-contents{
-        max-width: 65%;
+        max-width: 80%;
+        gap: 12px;
     }
 
     .header-contents p{
         display: none;
-    }
-
-    .header-contents button{
-        padding: 1vw 3vw;
-        margin-top: 17px;
     }
 }

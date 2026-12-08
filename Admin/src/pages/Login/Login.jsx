@@ -1,61 +1,48 @@
-import React, { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import toast from 'react-hot-toast';
-import './Login.css';
-import { StoreContext } from '../../context/StoreContext';
+import React, { useState, useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import "./Login.css";
+import { StoreContext } from "../../context/StoreContext";
+import { authApi } from "../../api/index.js";
+import { errorMessage } from "../../api/httpClient.js";
 
-const Login = ({ url }) => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
-  const { setToken, setIsAuthenticated } = useContext(StoreContext);
+  const { login } = useContext(StoreContext);
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setSubmitting(true);
     try {
-      const response = await axios.post(`${url}/api/auth/loginadmin`, { email, password });
-      const { token } = response.data;
-      localStorage.setItem('token', token);
-      setToken(token);
-      setIsAuthenticated(true);
-      toast.success('Login successful');
-      navigate('/');
+      const { token } = await authApi.login({ email, password });
+      login(token);
+      toast.success("Login successful");
+      navigate("/");
     } catch (error) {
-      if (error.response && error.response.data && error.response.data.message) {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error('Login failed');
-      }
-      console.error('Error logging in:', error);
+      toast.error(errorMessage(error, "Login failed"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
     <div className="login-container">
       <form className="login-form" onSubmit={handleLogin}>
-        <h2>Login</h2>
+        <h2>Foodify Admin Login</h2>
         <div className="form-group">
           <label htmlFor="email">Email</label>
-          <input
-            type="email"
-            id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+          <input type="email" id="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
         <div className="form-group">
           <label htmlFor="password">Password</label>
-          <input
-            type="password"
-            id="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <input type="password" id="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </div>
-        <button type="submit" className="login-button">Login</button>
+        <button type="submit" className="login-button" disabled={submitting}>
+          {submitting ? "Signing in..." : "Login"}
+        </button>
       </form>
     </div>
   );

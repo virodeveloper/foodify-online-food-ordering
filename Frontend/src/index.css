@@ -1,27 +1,54 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
 
-*{
+:root {
+  --brand: #f4511e;
+  --brand-dark: #d8400f;
+  --brand-soft: #fff1eb;
+  --ink: #1f1f1f;
+  --muted: #6b6b6b;
+  --line: #e6e6e6;
+}
+
+* {
   padding: 0;
   margin: 0;
   box-sizing: border-box;
-  font-family: Outfit;
+  font-family: Outfit, system-ui, sans-serif;
   scroll-behavior: smooth;
-  
 }
 
-body{
+body {
   min-height: 100vh;
-  
+  color: var(--ink);
 }
 
-a{
+a {
   text-decoration: none;
-  color:  inherit;
+  color: inherit;
 }
 
-.app{
+button {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.app {
   width: 80%;
   margin: auto;
+  min-height: 70vh;
+}
+
+@media (max-width: 750px) {
+  .app {
+    width: 90%;
+  }
 }
 
 @keyframes fadeIn {
@@ -32,4 +59,3 @@ a{
     opacity: 1;
   }
 }
-

@@ -36,7 +36,7 @@
 }
 
 .food-item-price{
-    color: #7bae37;
+    color: var(--brand);
     font-size: 22px;
     font-weight: 500;
     margin: 10px 0px;
@@ -90,4 +90,80 @@
     bottom: 15px;
     left: 15px;
     background-color: white;
+}
+
+/* Foodify additions */
+.food-item{
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: white;
+}
+
+.food-item:hover{
+    box-shadow: 0px 6px 18px #00000022;
+    transform: translateY(-2px);
+}
+
+.food-item-info{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    gap: 8px;
+}
+
+.food-item-name{
+    align-items: flex-start;
+}
+
+.food-item-name h3{
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.food-item-name .food-item-desc{
+    margin-top: 6px;
+    line-height: 1.4;
+}
+
+.food-item-serve{
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.food-item-img-container button{
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+}
+
+.food-item-img-container .add img{
+    width: 35px;
+}
+
+.food-item-counter img{
+    display: block;
+}
+
+.food-item-img-container .veg-nonveg-icon{
+    border-radius: 4px;
+    width: 24px;
+}
+
+.food-item-soldout{
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background: #1f1f1f;
+    color: white;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 50px;
+}
+
+.food-item-unavailable .food-item-image{
+    filter: grayscale(0.8);
 }

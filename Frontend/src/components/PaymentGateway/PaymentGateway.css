@@ -42,7 +42,7 @@
 .gateway-popup-container button {
     width: 100%;
     padding: 10px;
-    background: #7bae37;
+    background: var(--brand);
     color: #fff;
     border: none;
     border-radius: 5px;
@@ -51,3 +51,32 @@
     transition: background 0.3s;
 }
 
+
+/* Foodify additions */
+.gateway-popup-container{
+    width: min(340px, 90vw);
+}
+
+.gateway-note{
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 16px;
+    line-height: 1.4;
+}
+
+.gateway-input input{
+    text-align: center;
+    font-weight: 600;
+}
+
+.gateway-popup-container button:disabled{
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.gateway-popup-container .gateway-cancel{
+    margin-top: 10px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line);
+}

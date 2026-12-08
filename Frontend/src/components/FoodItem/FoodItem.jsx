@@ -1,42 +1,37 @@
-import React from "react";
+import React, { useContext } from "react";
 import "./FoodItem.css";
 import { assets } from "../../assets/assets";
 import { StoreContext } from "../../context/StoreContext";
-import { useContext } from "react";
+import { formatPrice } from "../../utils/cart";
 
-const FoodItem = ({ id, name, price, description, image, serve, type }) => {
+const FoodItem = ({ id, name, price, description, image, serve, type, isAvailable = true }) => {
   const { cartItems, addToCart, removeFromCart } = useContext(StoreContext);
-  
+  const quantity = cartItems[id] || 0;
 
   return (
-    <div className="food-item">
+    <div className={`food-item ${isAvailable ? "" : "food-item-unavailable"}`} data-testid="food-item">
       <div className="food-item-img-container">
-        <img src={image} className="food-item-image" alt="" />
-        {type === "Veg" ? (
-          <img src={assets.VegIcon} className="veg-nonveg-icon" />
-        ) : (
-          <img src={assets.NonVegIcon} className="veg-nonveg-icon" />
-        )}
-        {!cartItems[id] ? (
-          <img
-            className="add"
-            onClick={() => addToCart(id)}
-            src={assets.add_icon_white}
-            alt=""
-          />
+        <img src={image} className="food-item-image" alt={name} loading="lazy" />
+        <img
+          src={type === "Veg" ? assets.VegIcon : assets.NonVegIcon}
+          className="veg-nonveg-icon"
+          alt={type === "Veg" ? "Vegetarian" : "Non-vegetarian"}
+        />
+        {!isAvailable ? (
+          <span className="food-item-soldout">Sold out</span>
+        ) : quantity === 0 ? (
+          <button type="button" className="add" onClick={() => addToCart(id)} aria-label={`Add ${name} to cart`}>
+            <img src={assets.add_icon_white} alt="" />
+          </button>
         ) : (
           <div className="food-item-counter">
-            <img
-              src={assets.remove_icon_red}
-              onClick={() => removeFromCart(id)}
-              alt=""
-            />
-            <p>{cartItems[id]}</p>
-            <img
-              src={assets.add_icon_green}
-              onClick={() => addToCart(id)}
-              alt=""
-            />
+            <button type="button" onClick={() => removeFromCart(id)} aria-label={`Remove one ${name}`}>
+              <img src={assets.remove_icon_red} alt="" />
+            </button>
+            <p data-testid="food-item-quantity">{quantity}</p>
+            <button type="button" onClick={() => addToCart(id)} aria-label={`Add one more ${name}`}>
+              <img src={assets.add_icon_green} alt="" />
+            </button>
           </div>
         )}
       </div>
@@ -47,8 +42,8 @@ const FoodItem = ({ id, name, price, description, image, serve, type }) => {
         </div>
 
         <div className="food-item-price-serve">
-          <p>Serve: {serve}</p>
-          <p className="food-item-price">₹ {price}</p>
+          <p className="food-item-serve">Serves: {serve}</p>
+          <p className="food-item-price">{formatPrice(price)}</p>
         </div>
       </div>
     </div>

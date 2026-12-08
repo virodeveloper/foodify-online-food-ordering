@@ -23,7 +23,7 @@
     padding: 10px;
     border: 1px solid #c5c5c5;
     border-radius: 4px;
-    outline-color: #7bae37;
+    outline-color: var(--brand);
 }
 
 .place-order-left .multi-fields{
@@ -45,4 +45,82 @@
         flex-direction: column;
     }
 
+}
+/* Foodify additions */
+.place-order{
+    margin-top: 50px;
+}
+
+.place-order-left .title{
+    margin-bottom: 30px;
+}
+
+.place-order-left input{
+    font-size: 15px;
+}
+
+.place-order-right .cart-total{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.place-order-right .cart-total-details{
+    display: flex;
+    justify-content: space-between;
+}
+
+.place-order-right hr{
+    margin: 10px 0;
+    height: 1px;
+    background-color: #e2e2e2;
+    border: none;
+}
+
+.payment-methods{
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.payment-methods legend{
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.payment-methods label{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+}
+
+.payment-methods label.selected{
+    border-color: var(--brand);
+    background: var(--brand-soft);
+}
+
+.payment-methods input{
+    accent-color: var(--brand);
+}
+
+.place-order-right .payment-button{
+    margin-top: 0;
+    border: none;
+    color: white;
+    background-color: var(--brand);
+    width: 100%;
+    padding: 14px 0;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.place-order-right .payment-button:disabled{
+    background-color: grey;
+    cursor: not-allowed;
 }

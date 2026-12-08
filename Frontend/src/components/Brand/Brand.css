@@ -1,0 +1,30 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #1f1f1f;
+  line-height: 1;
+}
+
+.brand b {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.brand-icon {
+  color: var(--brand);
+  font-size: 1.05em;
+}
+
+.brand-light {
+  color: #ffffff;
+}
+
+@media (max-width: 750px) {
+  .brand {
+    font-size: 24px;
+  }
+}

@@ -1,0 +1,168 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Foodify - Online Food Ordering System. One EC2 instance running the whole
+  stack with Docker Compose (nginx + Node.js API + MongoDB) behind an Elastic
+  IP. No SSH port is opened: administration goes through AWS Systems Manager.
+
+Parameters:
+  RepositoryUrl:
+    Type: String
+    Description: Public HTTPS git URL of the Foodify repository to deploy.
+    AllowedPattern: ^https://.+
+  RepositoryBranch:
+    Type: String
+    Default: main
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t2.micro, t3.micro, t3.small, t3.medium]
+    Description: t3.micro (or t2.micro) is free-tier eligible on new accounts.
+  AdminEmail:
+    Type: String
+    Description: Email of the first Foodify administrator account.
+    AllowedPattern: ^[^@\s]+@[^@\s]+\.[^@\s]+$
+  AdminPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 10
+    MaxLength: 64
+    AllowedPattern: ^[A-Za-z0-9@#%+=_.-]+$
+    ConstraintDescription: 10-64 characters; letters, digits and @ # % + = _ . - only.
+    Description: Password of the first Foodify administrator account.
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+    Description: Amazon Linux 2023 (resolved automatically, do not change).
+
+Resources:
+  WebSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Foodify web server - HTTP in from anywhere, nothing else
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+          Description: Public website and API
+      Tags:
+        - Key: Name
+          Value: !Sub ${AWS::StackName}-web
+
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        # Lets operators open a shell / run commands through Systems Manager
+        # instead of exposing SSH to the internet.
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref InstanceRole]
+
+  WebServer:
+    Type: AWS::EC2::Instance
+    CreationPolicy:
+      ResourceSignal:
+        Timeout: PT25M
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfile
+      SecurityGroupIds: [!GetAtt WebSecurityGroup.GroupId]
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 20
+            VolumeType: gp3
+            Encrypted: true
+      Tags:
+        - Key: Name
+          Value: !Sub ${AWS::StackName}-server
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          exec > >(tee /var/log/foodify-setup.log) 2>&1
+          set -uo pipefail
+
+          finish() {
+            /opt/aws/bin/cfn-signal --exit-code "$1" --stack "${AWS::StackName}" --resource WebServer --region "${AWS::Region}"
+          }
+          trap 'finish $?' EXIT
+          set -e
+
+          # 2 GB of swap so the React builds fit on a 1 GB instance.
+          if [ ! -f /swapfile ]; then
+            dd if=/dev/zero of=/swapfile bs=1M count=2048
+            chmod 600 /swapfile
+            mkswap /swapfile
+            swapon /swapfile
+            echo '/swapfile none swap sw 0 0' >> /etc/fstab
+          fi
+
+          dnf install -y docker git
+          systemctl enable --now docker
+
+          mkdir -p /usr/local/lib/docker/cli-plugins
+          curl -fsSL "https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64" \
+            -o /usr/local/lib/docker/cli-plugins/docker-compose
+          chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+          git clone --depth 1 --branch "${RepositoryBranch}" "${RepositoryUrl}" /opt/foodify
+          cd /opt/foodify
+
+          umask 077
+          cat > .env <<ENV
+          WEB_PORT=80
+          JWT_SECRET=$(openssl rand -hex 32)
+          ADMIN_EMAIL=${AdminEmail}
+          ADMIN_PASSWORD=${AdminPassword}
+          DELIVERY_FEE=150
+          MIN_ORDER_AMOUNT=300
+          RATE_LIMIT_ENABLED=true
+          ENV
+          sed -i 's/^ *//' .env
+
+          bash deploy/aws/deploy.sh
+
+          # Wait until the site answers before telling CloudFormation we are done.
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1/api/health > /dev/null; then exit 0; fi
+            sleep 5
+          done
+          echo "Foodify did not become healthy in time"
+          exit 1
+
+  PublicAddress:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      InstanceId: !Ref WebServer
+      Tags:
+        - Key: Name
+          Value: !Sub ${AWS::StackName}-ip
+
+Outputs:
+  WebsiteURL:
+    Description: Public URL of the Foodify customer website
+    Value: !Sub http://${PublicAddress.PublicIp}/
+  AdminURL:
+    Description: Public URL of the Foodify admin dashboard
+    Value: !Sub http://${PublicAddress.PublicIp}/admin/
+  HealthCheckURL:
+    Description: API health endpoint
+    Value: !Sub http://${PublicAddress.PublicIp}/api/health
+  InstanceId:
+    Description: EC2 instance id (use with AWS Systems Manager Session Manager)
+    Value: !Ref WebServer

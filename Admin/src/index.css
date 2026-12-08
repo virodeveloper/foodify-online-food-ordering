@@ -1,3 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+
+:root {
+  --brand: #f4511e;
+  --brand-dark: #d8400f;
+  --brand-soft: #fff1eb;
+  --ink: #1f1f1f;
+  --muted: #6b6b6b;
+  --line: #e6e6e6;
+}
+
 * {
   padding: 0;
   margin: 0;
@@ -6,8 +17,16 @@
 
 body {
   min-height: 100vh;
-  background-color: #7bae37;
-  font-family: Verdana, Geneva, Tahoma, sans-serif
+  background-color: #20262b;
+  font-family: Outfit, system-ui, sans-serif;
+  color: var(--ink);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 a {
@@ -26,9 +45,9 @@ hr {
   min-height: 100vh;
 }
 
-.app-side-section{
+.app-side-section {
   padding: 30px;
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: #f6f7f8;
   width: 100%;
   margin: 20px;
   border-radius: 25px;
@@ -36,21 +55,27 @@ hr {
   justify-content: center;
 }
 
-.flex-col{
+.app-side-section > * {
+  width: 100%;
+  max-width: 1100px;
+}
+
+.flex-col {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-@media (max-width: 900px) {
-  body {
-    background-color: #7bae37;
-  }
+.empty-note {
+  color: var(--muted);
+  text-align: center;
+  padding: 30px 0;
+}
 
-  .app-side-section{
-    background-color: rgba(255, 255, 255, 0.9);
+@media (max-width: 900px) {
+  .app-side-section {
     margin: 20px;
-    margin-top: 60px;
-    border-radius: 25px;
+    margin-top: 80px;
+    padding: 20px;
   }
 }

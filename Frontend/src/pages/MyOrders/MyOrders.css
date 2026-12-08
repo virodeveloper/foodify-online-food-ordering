@@ -17,12 +17,12 @@
     font-size: 14px;
     padding: 10px 20px;
     color: #454545;
-    border: 1px solid #7bae37;
+    border: 1px solid var(--brand);
     border-radius: 10px;
 }
 
 .my-orders-order p span{
-    color: #7bae37;
+    color: var(--brand);
 }
 
 .my-orders-order p b{
@@ -34,7 +34,7 @@
     border: none;
     padding: 12px 0px;
     border-radius: 4px;
-    background-color: #7bae37;
+    background-color: var(--brand);
     cursor: pointer;
     color: white;
     font-size: 14px;
@@ -77,4 +77,36 @@
         padding: 6px 0px;
         font-size: 11px;
     }
+}
+/* Foodify additions */
+.my-orders h2{
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.my-orders-order{
+    padding: 16px 20px;
+    border-color: var(--line);
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+.my-orders-id{
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+}
+
+.my-orders-date{
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.my-orders-amount{
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.my-orders-empty{
+    color: var(--muted);
 }

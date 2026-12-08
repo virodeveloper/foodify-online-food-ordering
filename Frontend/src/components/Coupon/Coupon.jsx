@@ -1,16 +1,33 @@
-import React from "react";
-import { assets } from "../../assets/assets";
+import React, { useContext } from "react";
+import toast from "react-hot-toast";
+import { offers } from "../../assets/assets";
+import { StoreContext } from "../../context/StoreContext";
 import "./Coupon.css";
 
 const Coupon = () => {
+  const { setPromoCode, getTotalItemsCount } = useContext(StoreContext);
+
+  const useOffer = (code) => {
+    if (getTotalItemsCount() === 0) {
+      toast("Add something to your cart first", { icon: "🛒" });
+      return;
+    }
+    setPromoCode(code);
+    toast.success(`${code} applied to your cart`);
+  };
+
   return (
     <div className="Coupon">
-      <h2>Available Offers</h2>
-      <p className="Coupon-description">Check out our latest discounts and deals!</p>
+      <h2>Available offers</h2>
+      <p className="Coupon-description">Use a code at checkout, or tap one to apply it now.</p>
       <div className="Coupon-grid">
-        <img src={assets.Coupon1} alt="Coupon 1" />
-        <img src={assets.Coupon2} alt="Coupon 2" />
-        <img src={assets.Coupon3} alt="Coupon 3" />
+        {offers.map((offer) => (
+          <button type="button" className="Coupon-card" key={offer.code} onClick={() => useOffer(offer.code)}>
+            <span className="Coupon-title">{offer.title}</span>
+            <span className="Coupon-text">{offer.text}</span>
+            <span className="Coupon-code">{offer.code}</span>
+          </button>
+        ))}
       </div>
     </div>
   );

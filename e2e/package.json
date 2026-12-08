@@ -1,0 +1,15 @@
+{
+  "name": "foodify-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Foodify system tests: a real browser driving the whole deployed stack",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:aws": "playwright test --config=playwright.config.js",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
